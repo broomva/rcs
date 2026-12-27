@@ -90,9 +90,11 @@ the Level~1 reading in real arithmetic. Substitution gives
  M(a,d,g)&=\frac{T(a,d)-C(g)}{2000}.
 \end{aligned}
 \end{equation}
-The offset $0.0625$ is half the sum of the three canonical costs
-$0.020$, $0.005$ and $0.050$. The switching cost $\ln(1.5)/30$
-is unchanged.
+The offset adds back half of each canonical activity cost and
+the full canonical delay cost, giving
+$(0.020+0.005)/2+0.050=0.0625$. The estimate then subtracts
+the observed delay cost $C(g)/2000$. The switching cost
+$\ln(1.5)/30$ is unchanged.
 
 \begin{proposition}[Sign rule]
 \label{prop:sign}
