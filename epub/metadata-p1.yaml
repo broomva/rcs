@@ -1,6 +1,6 @@
 ---
-title: "RCS Empirical Budget Validation"
-subtitle: "Paper 1 — Experimental Protocol (Scaffold)"
+title: "When Does the Stability Gauge Change Sign?"
+subtitle: "Paper 1 — A Controlled Replay in Life Agent OS"
 creator:
   - role: author
     text: "Carlos D. Escobar-Valbuena"
@@ -12,10 +12,9 @@ date: "2026"
 rights: "Copyright © 2026 Carlos D. Escobar-Valbuena. All rights reserved."
 language: en
 description: |
-  Paper 1 of the RCS series. Empirical validation protocol for the
-  stability budget λᵢ = γᵢ − L_θᵢ·ρᵢ − L_dᵢ·ηᵢ − βᵢ·τ̄ᵢ − (ln νᵢ)/τₐ,ᵢ
-  established in Paper 0. Current state: scaffold — PROTOCOL plus build
-  targets only, full methodology and results forthcoming.
+  A controlled replay of the Life Level 1 estimator shows how the largest
+  inter-event gap determines when its margin changes sign. Lean 4 checks
+  the real-arithmetic model and the limits of inference from one level.
 subject:
   - control theory
   - empirical validation

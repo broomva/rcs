@@ -43,6 +43,34 @@ jobs:
       - run: make lean-cache
       - run: make test-lean
 
+  p1-replay:
+    name: Paper 1 estimator replay
+    needs: params-drift-check
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: make test-p1
+      - name: Read the pinned Life revision
+        id: pin
+        working-directory: papers/p1-stability/experiment
+        run: python3 -c 'from check import LIFE; print("sha=" + LIFE)' >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        with:
+          repository: broomva/life
+          ref: ${{ steps.pin.outputs.sha }}
+          path: life
+          persist-credentials: false
+      - name: Install the Protocol Buffers compiler
+        run: sudo apt-get update -qq && sudo apt-get install -y protobuf-compiler
+      - run: make replay-p1 LIFE_REPO=life
+
   build-latex:
     name: Build LaTeX
     needs: params-drift-check
@@ -60,6 +88,9 @@ jobs:
 
       - name: Build P0 IEEE format
         run: cd papers/p0-foundations && tectonic main-ieee.tex
+
+      - name: Build both Paper 1 editions
+        run: make build-p1
 
       - name: Upload PDFs
         uses: actions/upload-artifact@v4

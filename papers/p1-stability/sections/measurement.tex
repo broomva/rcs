@@ -1,0 +1,127 @@
+\section{What does the margin measure?}
+\label{sec:question}
+
+Consider two agent sessions. Each reports four observations over
+1.2 seconds. Both finish with the same workload signals and a
+100-millisecond gap. One reports a positive margin, the other a
+negative one. Which part of the history explains the difference?
+We answer this question by varying the inputs to the estimator
+used by the autonomic controller in Life Agent OS.
+
+In a Recursive Controlled System (RCS), a controller at one level
+may itself be controlled by the next. \href{https://github.com/broomva/rcs/tree/dac4e69f73d8005e5eb1ec9cdba4f7533e007b7f/papers/p0-foundations}{Paper~0} of this series extends
+the control budget of Eslami and Yu~\cite{eslami2026control} to a
+finite hierarchy. On a common clock the margin at level $i$ is
+\begin{equation}
+\label{eq:budget}
+\lambda_i=\gamma_i-L_{\theta,i}\rho_i-L_{d,i}\eta_i
+       -\beta_i\bar\tau_i-\frac{\ln\nu_i}{\tau_{a,i}} .
+\end{equation}
+The four costs account for adaptation, design changes, delay and
+switching. On each coupled execution, the first three costs must
+bound their respective contributions to energy change. The
+switching bound requires a jump multiplier at most $\nu_i$ and a
+count bounded by $N_0+t/\tau_{a,i}$, following the average
+dwell-time approach~\cite{hespanha1999stability}.
+
+Under these hypotheses and positive margins, Paper~0 bounds the
+weighted energy by $K e^{-\omega t}E(0)$ with
+$\omega=\min_i\lambda_i$ and $K=\max_i\nu_i^{N_0}$. For an energy
+comparable to squared distance, the guaranteed state exponent is
+$\omega/2$. A monitor has a different task. It maps observations to
+numerical inputs for the margin formula. We ask how its output responds
+to a change in timing and what additional evidence would justify
+using that output in the theorem.
+
+\section{The implemented estimator}
+\label{sec:measurement}
+
+We examine the \texttt{MarginEstimator} in
+\href{https://github.com/broomva/life/tree/45418888a64c51615c318c30f1ce8c2ad739a960/crates/autonomic/autonomic-core/src}{Life revision \texttt{4541888}}.
+The daemon updates the estimator after a completed run and records
+\texttt{life.control\_margin\_l1}. It supplies an event timestamp
+from the system clock. We use controlled timestamps to isolate the
+arithmetic from scheduling effects. We hold the economic gate at
+its default 30 seconds. The estimator uses this configuration
+value for $\tau_a$. The number of observed switches plays no part
+in this substitution.
+
+Let $[x]_0^1=\min(1,\max(0,x))$. From context pressure $p$,
+tool density $u$, memory commits $m$ and compactions $c$, the
+estimator forms two activity signals
+\[
+  a=\bigl[[p]_0^1+[u/5]_0^1\bigr]_0^1,\qquad
+  d=\min(20,m+c)/20 .
+\]
+The signals come from the current state. For positive, nondecreasing
+timestamps, let $g$ be the largest gap in milliseconds between
+consecutive observations since construction, initially zero. Define
+\[
+ C(g)=\min(1000,\max(50,g)).
+\]
+The running maximum is taken before clipping. Subsequent shorter
+gaps leave it unchanged. An inter-event gap may include idle time,
+so $C(g)/1000$ seconds need not equal an actuation delay.
+
+At Level~1 the nominal decay is $0.5$, the adaptation and design
+sensitivities are $0.2$ and $0.1$, the delay sensitivity is $0.5$,
+and the jump multiplier is $1.5$. The estimator substitutes
+\[
+\begin{aligned}
+  \hat\rho &=0.1(1/2+a), & \hat\eta &=0.05(1/2+d),\\
+  \hat{\bar\tau}&=C(g)/1000, & \hat\tau_a &=30.
+\end{aligned}
+\]
+Thus $a=d=1/2$ and $g=100$ reproduce the canonical budget, whose
+margin rounds to $\rcsmarginLone$. At zero activity and zero gap
+the adaptation, design and delay costs are each half their
+canonical values. The starting estimate therefore differs from
+the canonical margin.
+
+\section{Sign and persistence}
+\label{sec:sign}
+
+Write $\lambda_1$ for the unrounded canonical margin and $M$ for
+the Level~1 reading in real arithmetic. Substitution gives
+\begin{equation}
+\label{eq:cut}
+\begin{aligned}
+ T(a,d)&=2000(\lambda_1+0.0625-0.020a-0.005d),\\
+ M(a,d,g)&=\frac{T(a,d)-C(g)}{2000}.
+\end{aligned}
+\end{equation}
+The offset $0.0625$ is half the sum of the three canonical costs
+$0.020$, $0.005$ and $0.050$. The switching cost $\ln(1.5)/30$
+is unchanged.
+
+\begin{proposition}[Sign rule]
+\label{prop:sign}
+For $a,d\in[0,1]$, the estimate is positive exactly when
+$g<T(a,d)$. Once $g\geq948$, every subsequent estimate from
+the same instance is strictly negative while the hold stays at
+30 seconds. For $a=i/2$, $d=j/2$ with $i,j\in\{0,1,2\}$ and
+integer $g\geq0$, the first negative gap in milliseconds is
+\[
+            g_*(i,j)=948-20i-5j .
+\]
+\end{proposition}
+
+\begin{proof}
+Paper~0 bounds the difference between $\lambda_1$ and
+$\rcsmarginLone$ by less than $5\cdot10^{-7}$. Hence
+$897.967<T(a,d)<947.969$. Both clipping limits lie outside this range.
+Hence $C(g)<T$ exactly when $g<T$. The running maximum
+cannot fall, and $C(g)\geq948$ for any $g\geq948$.
+For the grid, $T(a,d)=T(0,0)-20i-5j$ and
+$947.967<T(0,0)<947.969$. The two nearest integers give opposite
+signs. Both are more than $0.02$ milliseconds from the threshold.
+Clipping cannot reduce this separation below $0.02$, so every
+grid reading has magnitude greater than $10^{-5}$.
+\end{proof}
+
+The 948-millisecond condition allows any subsequent activity in
+the unit square. A negative reading at a smaller gap may turn
+positive when activity falls. At $g=920$, for instance, the high
+activity profile has already crossed its threshold while the quiet
+profile remains positive. Above 1000 milliseconds the output loses
+all further sensitivity to the length of the pause.

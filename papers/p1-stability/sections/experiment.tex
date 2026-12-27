@@ -1,0 +1,142 @@
+\section{Controlled replay}
+\label{sec:experiment}
+
+We compiled the replay as a Rust example in a clean archive of
+the pinned Life revision. We checked the embedded parameter file
+against the RCS source and called the original
+\texttt{observe} and \texttt{estimate} methods. We supplied
+constructed homeostatic states directly. This design exercises the
+estimator without invoking a model, sampling a production service
+or relying on an exporter.
+
+Each grid case starts with a fresh estimator. We hold tool density
+and compactions at zero, set $p=i/2$ and $m=10j$, and supply
+timestamps $1000$ and $1000+g$ in milliseconds. Equal timestamps
+at $g=0$ contribute no gap. We sweep all integer gaps from 0
+through 1200 for each of the nine profiles. Resetting the
+estimator between cases prevents earlier maxima from contaminating
+later readings. The 10,809 cases exhaust this grid. They are
+deterministic evaluations, so their frequencies carry no information
+about the prevalence of workloads.
+
+For each case we saved the inputs, observation count, elapsed
+window, four substituted parameters and margin. A second
+calculation reads the original decimal parameters, evaluates
+the four costs separately with 50-digit decimal arithmetic
+and compares each output with an absolute tolerance of $10^{-12}$.
+It also checks the case order, time accounting and the sign rule
+in Proposition~\ref{prop:sign}. The two matched histories below
+use the same checks.
+
+\section{Results}
+\label{sec:results}
+
+All grid signs agreed with the prediction. Every numerical
+comparison passed the stated tolerance. Table~\ref{tab:gaps}
+gives the first negative reading in each series.
+Changing context pressure from zero to one shifts the boundary
+by 40 milliseconds. Changing memory commits from zero to twenty
+shifts it by 10 milliseconds. These shifts follow from the relative
+sizes of the two activity costs.
+
+\begin{table}[htbp]
+\centering
+\caption{First negative gap in milliseconds from the Rust replay.
+Rows vary adaptation activity and columns vary design activity.}
+\label{tab:gaps}
+\crossings
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=3.35in]{experiment/gap-response.png}
+\caption{Rust readings for $a=d$ equal to zero, one half and one.
+The lower panel enlarges the shaded range. Dots mark the first
+negative samples. Plateaus arise from clipping.}
+\label{fig:response}
+\end{figure}
+
+Figure~\ref{fig:response} separates the linear response from the
+two plateaus. Between the clipping limits, each additional
+millisecond of maximum gap reduces the reading by $0.0005$.
+A controller that logs only the scalar margin cannot recover the
+magnitude of a pause beyond the upper limit.
+
+\subsection{Two histories with the same final gap}
+We then kept each estimator alive for four observations. We used
+zero activity and started at 1000 milliseconds in both cases.
+For the first session, successive gaps of $(500,600,100)$
+milliseconds give a final estimate of $\shortPeak$. For the
+second, $(1000,100,100)$ give $\longPeak$. Both histories span
+1200 milliseconds. The 400-millisecond difference in their
+maxima changes the reading by exactly $0.2$ in the real model.
+The example identifies information lost by a report of the last
+gap, event count and total duration alone.
+
+\section{What the monitor can establish}
+\label{sec:scope}
+
+\subsection{Partial observation}
+Even perfect knowledge of the Level~1 budget cannot determine the
+sign of the four-level minimum. Start with the canonical budgets.
+All four margins are positive. Increase only the Level~3 delay
+bound by 10,000 seconds. Its sensitivity is $10^{-6}$, so that
+margin falls by $0.01$ from approximately $\rcsmarginLthree$
+and becomes negative. Level~1 is identical in the two examples.
+This is a counterexample about what can be inferred from a
+projection, independent of whether a deployment experiences
+such a delay.
+
+\subsection{A sufficient calibration check}
+Suppose every level on a common clock has a simultaneous error
+bound $|m_i-\lambda_i|\leq\epsilon_i$. Then
+\[
+ \min_i(m_i-\epsilon_i)\leq \min_i\lambda_i,
+\]
+since each corrected reading is a lower bound on its own margin.
+A strictly positive left side establishes the numerical premise of
+Paper~0. The coupled energy inequalities and switching constraints
+still require evidence on the same execution. The replay tolerance
+bounds a computational discrepancy. It supplies no estimate of
+$\epsilon_i$ for a physical or software process.
+
+\subsection{Formal and experimental scope}
+The Lean~4 module \texttt{RCS.Measurement} proves the algebra,
+clipping behavior, sign separation, persistence and matched-history
+example. It also checks the partial-observation counterexample and
+the calibrated lower bound. We translated the estimator to real
+arithmetic by hand. The Rust replay tests agreement on the stated
+inputs. The proof does not cover machine arithmetic, clock rollback,
+counter overflow or telemetry delivery.
+
+\section{Requirements for a field test}
+\label{sec:field}
+A future deployment study should start by separating two clocks.
+Log the gap between completed runs and independently time the
+observation-to-actuation path. An idle session can go a second
+without completing a run even if every action is timely. The
+estimator assigns that gap the same delay cost as a blocked session.
+Without the second clock, a negative gauge reading leaves those
+explanations unresolved.
+
+For each estimator lifetime, retain the timestamped state inputs,
+the running maximum, the hold setting and a reset identifier.
+Reconstruct the estimate at each event before comparing it with
+any sampled telemetry. A missing sample leaves a hole in the record.
+A reset starts a new maximum. Neither event establishes recovery.
+Record energy changes and actual switches on the corresponding
+trajectory. Compare a fitted energy decay rate with a prediction
+only after calibrating the clock and bounding unobserved coupling.
+The proposed study in the protocol reserves separate trials for
+ordinary work, adaptation, delay and mode changes.
+
+\section{Conclusion}
+\label{sec:conclusion}
+The sign of the Level~1 estimate can retain the effect of a single
+long inter-event gap for the rest of an estimator's lifetime.
+Operational reports should include estimator resets and the running
+maximum alongside the current workload. A field study must also
+record independent delay measurements, energy changes and switch
+counts before it can test the link between a margin and recovery.
+The accompanying protocol separates that proposed study from the
+controlled results reported here.

@@ -1,11 +1,12 @@
 ---
-title: Lean verification of RCS Paper 0
+title: Lean verification of RCS Papers 0 and 1
 related:
   - "[[RCS Index]]"
   - "[[p0-foundations/README]]"
+  - "[[p1-stability/README]]"
 ---
 
-# Lean verification of Paper 0
+# Lean verification of Papers 0 and 1
 
 Use Python 3.11+ and [elan](https://github.com/leanprover/elan). The
 [toolchain](lean-toolchain) and [manifest](lake-manifest.json) pin Lean
@@ -25,7 +26,7 @@ a placeholder or a new axiom in those proofs fails the check. When adding
 a result, import its module through [RCS.lean](RCS.lean) and include the
 theorem in the audit. The same check runs in `make test` and in CI.
 
-## Reading the proof
+## Paper 0 stability estimates
 
 | Paper 0 | Module and result |
 |---|---|
@@ -43,6 +44,26 @@ The library works at the level of scalar energy histories. It does not
 derive these witnesses from a controller, a time-scale ratio or the
 numerical budget. The correspondence between LaTeX statements and Lean
 declarations is reviewed manually.
+
+## Paper 1 measurement checks
+
+[Measurement.lean](RCS/Measurement.lean) uses the same canonical L1
+budget with normalized activity signals and the maximum gap in milliseconds.
+The configured hold stays at 30 seconds.
+
+| Claim in the [paper](../papers/p1-stability/README.md) | Declarations in `RCS.Measurement` |
+|---|---|
+| Reproducing the prior and clipping long gaps | `midpoint`, `saturation` |
+| Exact margin, range of thresholds and sign test | `margin_eq`, `cutoff_bounds`, `positive_iff` |
+| Strict separation from zero for every integer gap on the nine profiles | `grid_sign` |
+| Persistence of the peak and the negative reading, and the two matched histories | `max_persists`, `stays_negative`, `history_pair` |
+| Missing levels and the minimum with simultaneous calibration bounds | `partial_observation`, `calibrated_lower` |
+
+The model starts after normalization of the signals. It assumes that each
+new gap updates the running maximum. The [Rust replay](../papers/p1-stability/PROTOCOL.md)
+exercises the implementation on concrete states. Run `make test-p1` to
+check its archived outputs. Neither the floating-point implementation nor
+the translation from a controller to scalar histories is formally verified.
 
 ## Changing the example
 

@@ -54,7 +54,18 @@ run_cmd do
     ``RCS.LQR.spectrum,
     ``RCS.LQR.derivative,
     ``RCS.LQR.spectral_bound_fails,
-    ``RCS.LQR.repaired_bound]
+    ``RCS.LQR.repaired_bound,
+    ``RCS.Measurement.midpoint,
+    ``RCS.Measurement.saturation,
+    ``RCS.Measurement.margin_eq,
+    ``RCS.Measurement.cutoff_bounds,
+    ``RCS.Measurement.positive_iff,
+    ``RCS.Measurement.grid_sign,
+    ``RCS.Measurement.max_persists,
+    ``RCS.Measurement.stays_negative,
+    ``RCS.Measurement.history_pair,
+    ``RCS.Measurement.partial_observation,
+    ``RCS.Measurement.calibrated_lower]
   let allowed := #[``propext, ``Classical.choice, ``Quot.sound]
   for claim in claims do
     let some (.thmInfo _) := (← getEnv).find? claim
