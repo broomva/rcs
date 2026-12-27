@@ -1,0 +1,13 @@
+A Recursive Controlled System (RCS) describes a plant and its controller
+with the same seven components at each level. We study when a finite
+hierarchy admits a common exponential estimate. Each level must bound
+its energy change along the coupled trajectory, including adaptation,
+design updates and delay. Mode switches must satisfy a jump bound
+and an average dwell-time constraint. Under these conditions a positive
+margin at each level gives exponential decay of the weighted energy at
+the minimum margin $\omega$. Quadratic comparison guarantees a state
+norm exponent of $\omega/2$. We prove the estimates in Lean~4 for
+continuous flows, unit-time updates and jumps. For a four-level agent
+example, we verify the numerical margins separately from the dynamical
+hypotheses. Explicit counterexamples illustrate why the clock, the
+quadratic comparison and the choice of Lyapunov function matter.

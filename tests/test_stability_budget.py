@@ -1,5 +1,5 @@
 """
-Test: Recursive Stability Budget (Theorem 5.8 / Eq. 15)
+Test: Recursive Stability Budget (Paper 0, eq:budget)
 
 Validates the stability budget equation:
     λ_i = γ_i - L_θ,i·ρ_i - L_d,i·η_i - β_i·τ̄_i - (ln ν_i)/τ_a,i
@@ -101,7 +101,7 @@ class StabilityBudget:
         return self.margin > 0
 
     def max_mutation_magnitude(self) -> float:
-        """Maximum η that keeps λ > 0 (Proposition 7.1)."""
+        """Upper threshold for η when L_d > 0 (Paper 0, prop:egri-coupling)."""
         numerator = (
             self.gamma
             - self.adaptation_cost
@@ -264,7 +264,7 @@ def test_recursive_all_levels_stable():
     Parameters come from data/parameters.toml::[[levels]] — the single source
     of truth shared with the paper (via latex/parameters.tex macros) and the
     Rust Life harness (core/life/.../rcs_budget.rs via its mirror).
-    Time-scale separation: each level is ~10x slower than the one below.
+    This checks arithmetic only. The coupled trajectory bounds are separate.
 
     This test also verifies the [derived.lambda] and [derived.omega] caches
     in the TOML match the computed values, catching drift between the
@@ -290,7 +290,7 @@ def test_recursive_all_levels_stable():
 
     all_stable = True
     for name, (lvl_id, b) in levels.items():
-        status = "STABLE" if b.is_stable else "UNSTABLE"
+        status = "POSITIVE" if b.is_stable else "NONPOSITIVE"
         if not b.is_stable:
             all_stable = False
         print(f"         {name}: λ = {b.margin:.6f} ({status})")
@@ -299,7 +299,7 @@ def test_recursive_all_levels_stable():
             f"but recomputed = {b.margin:.9f}. Run scripts/gen_parameters_tex.py."
         )
 
-    assert all_stable, "All levels must be stable for composite stability"
+    assert all_stable, "Expected a positive budget margin at each example level"
 
     omega_value = min(b.margin for _, b in levels.values())
     omega_level = min(levels.items(), key=lambda kv: kv[1][1].margin)[1][0]
@@ -311,7 +311,7 @@ def test_recursive_all_levels_stable():
         f"drift: [derived.omega].level = {cached_omega['level']!r} in TOML but "
         f"argmin is {omega_level!r}."
     )
-    print(f"  PASS  4-level hierarchy stable, ω = min λ = {omega_value:.6f} at {omega_level}")
+    print(f"  PASS  4 positive margins, ω = min λ = {omega_value:.6f} at {omega_level}")
 
 
 def test_budget_is_lyapunov():

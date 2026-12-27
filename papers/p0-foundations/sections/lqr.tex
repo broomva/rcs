@@ -1,0 +1,49 @@
+\section{A Quadratic Certificate for Linear Regulation}
+\label{sec:app-lqr}
+
+Consider $\dot x=Ax+Bu$ with $Q\succeq0$ and $R\succ0$.
+Suppose a symmetric $P\succ0$ solves
+\begin{equation}
+\label{eq:lqr-are}
+ A^\top P+PA-PBR^{-1}B^\top P+Q=0 .
+\end{equation}
+For $K=R^{-1}B^\top P$ and $u=-Kx$, put $A_c=A-BK$.
+Direct substitution gives
+\[
+\begin{aligned}
+ V(x)&=x^\top P x,\\
+ \dot V&=x^\top(A_c^\top P+PA_c)x\\
+       &=-x^\top(Q+K^\top RK)x .
+\end{aligned}
+\]
+For this choice of energy, a uniform rate $\gamma>0$ requires
+$Q+K^\top RK\succeq\gamma P$. The extremal eigenvalues of $P$
+supply the quadratic comparison. If a shield changes the input by
+$\delta u$, the derivative includes $2x^\top PB\delta u$. If $P$
+evolves continuously it also includes $x^\top\dot P x$.
+These effects must enter the local inequality.
+
+\subsection*{A counterexample to choosing the spectral rate}
+With full state observation let
+\[
+\begin{aligned}
+ A&=\begin{pmatrix}-3/4&3/2\\0&-3/4\end{pmatrix},
+ & B&=I/2,\\
+ Q&=\begin{pmatrix}7/4&-3/2\\-3/2&7/4\end{pmatrix},
+ & P&=R=I .
+\end{aligned}
+\]
+Here $Q\succ0$ and the Riccati equation holds. The feedback gain
+is $I/2$ and the closed-loop matrix is triangular with both eigenvalues
+$-1$. For state $(x,y)$ we obtain
+\[
+ \dot V=-2(x^2+y^2)+3xy
+       =-\tfrac12 V-\tfrac32(x-y)^2 .
+\]
+At $(1,1)$ the derivative is $-1$, whereas $-V=-2$.
+The inequality $\dot V\leq -V$ fails. The rate $1/2$ works
+everywhere and equality holds on the diagonal. The Lean module
+\texttt{RCS.LQR} checks the coordinate identities, the root of the
+characteristic polynomial and both rate tests. This example supplies
+a flow estimate for the fixed linear controller. A hierarchy that
+retunes the gain needs separate bounds for the retuning mechanism.

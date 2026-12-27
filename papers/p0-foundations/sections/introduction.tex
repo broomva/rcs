@@ -1,0 +1,27 @@
+\section{Introduction}
+\label{sec:introduction}
+
+A controller that regulates a microgrid may itself be subject to
+regulation. A supervisor adjusts its parameters, an optimizer changes
+its design, and a governance process constrains the optimizer. A decay
+estimate measured while the supervisor is idle can fail as soon as the
+supervisor acts. Which bounds must survive the interaction?
+
+We describe each level by a state, an observation, a control input,
+dynamics, an observation map, a shield and a controller. The same
+interface accommodates classical regulators~\cite{khalil2002nonlinear},
+learned world models~\cite{lecun2022path,hafner2025dreamerv3} and
+policies that act on text~\cite{bhargava2023magic,soatto2023taming}.
+Each application must identify an energy and account for every source
+of change on its own executions.
+
+We extend the stability budget of Eslami and Yu~\cite{eslami2026control}
+to a finite hierarchy. Theorem~\ref{thm:recursive} combines local
+inequalities on a common clock. Its proof first composes flows,
+updates and switches in chronological order, then sums across levels.
+Section~\ref{sec:drive} separates reward accounting from the conditions
+for convergence. Section~\ref{sec:instantiations} identifies the
+evidence needed for concrete controllers. The appendix gives a linear
+example in which a stable spectrum suggests an invalid energy bound.
+The accompanying Lean development checks the mathematical implications
+and identifies what remains to be established for an agent runtime.

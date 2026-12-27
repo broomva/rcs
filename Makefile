@@ -9,13 +9,28 @@
 # budget parameters. latex/parameters.tex is regenerated from it and must
 # be kept in sync — CI enforces this via `make params-check`.
 
-params: latex/parameters.tex
+.PHONY: lean-params lean-params-check lean-cache test-lean
+
+params: latex/parameters.tex lean-params
 
 latex/parameters.tex: data/parameters.toml scripts/gen_parameters_tex.py
 	python3 scripts/gen_parameters_tex.py
 
 params-check:
 	python3 scripts/gen_parameters_tex.py --check
+
+lean-params:
+	python3 scripts/gen_parameters_lean.py
+
+lean-params-check:
+	python3 scripts/gen_parameters_lean.py --check
+
+# Limit the initial download to the transitive imports used by these proofs.
+lean-cache:
+	cd lean && lake exe cache get $$(awk '/^import Mathlib[.]/ {print $$2}' RCS/*.lean)
+
+test-lean: lean-params-check
+	cd lean && lake build && lake env lean -DwarningAsError=true Audit.lean
 
 # --- Build ---
 
@@ -25,18 +40,18 @@ build: build-p0 build-p1 build-p5-jepa
 
 build-p0: build-p0-article build-p0-ieee
 
-build-p0-article: params
+build-p0-article: latex/parameters.tex
 	cd papers/p0-foundations && tectonic main.tex
 
-build-p0-ieee: params
+build-p0-ieee: latex/parameters.tex
 	cd papers/p0-foundations && tectonic main-ieee.tex
 
 build-p1: build-p1-article build-p1-ieee
 
-build-p1-article: params
+build-p1-article: latex/parameters.tex
 	cd papers/p1-stability && tectonic main.tex
 
-build-p1-ieee: params
+build-p1-ieee: latex/parameters.tex
 	cd papers/p1-stability && tectonic main-ieee.tex
 
 # Paper 5: Online JEPA Composite Stability (sub-epic BRO-955).
@@ -45,10 +60,10 @@ build-p1-ieee: params
 # reconciliation note.
 build-p5-jepa: build-p5-jepa-article build-p5-jepa-ieee
 
-build-p5-jepa-article: params
+build-p5-jepa-article: latex/parameters.tex
 	cd papers/p5-online-jepa-stability && tectonic main.tex
 
-build-p5-jepa-ieee: params
+build-p5-jepa-ieee: latex/parameters.tex
 	cd papers/p5-online-jepa-stability && tectonic main-ieee.tex
 
 # --- EPUB (iOS Books / reflowable readers) ---
@@ -60,6 +75,7 @@ epub-p0: papers/p0-foundations/main.epub
 
 papers/p0-foundations/main.epub: \
 		papers/p0-foundations/main.tex \
+		$(wildcard papers/p0-foundations/sections/*.tex) \
 		latex/references.bib \
 		latex/preamble.tex \
 		latex/parameters.tex \
@@ -88,7 +104,7 @@ papers/p1-stability/main.epub: \
 
 # --- Test ---
 
-test: params-check test-microrcs
+test: params-check test-lean test-microrcs
 	python3 tests/test_stability_budget.py
 	python3 tests/test_lyapunov_simulation.py
 	python3 tests/test_endogenous_gamma.py

@@ -9,7 +9,7 @@ aliases:
   - P0
   - RCS Foundations Paper
 created: "2026-04-16"
-updated: "2026-04-16"
+updated: "2026-12-27"
 status: drafting
 linear: BRO-697
 target_venue: "Workshop (CDC or NeurIPS, Dec 2026)"
@@ -21,26 +21,27 @@ related:
 
 # Paper 0: Recursive Controlled Systems — A Self-Similar Formalization for Autonomous AI Agents
 
-## Working Title
+[Article PDF](main.pdf) · [IEEE PDF](main-ieee.pdf) · [EPUB](main.epub) · [Lean proofs](../../lean/README.md)
 
-"Recursive Controlled Systems: A Self-Similar Control-Theoretic Foundation for Autonomous AI Agents"
+## Result
 
-## Contribution
+For a finite hierarchy, each level must bound the complete energy change
+on the coupled run and satisfy an average dwell-time inequality. Positive
+margins then imply a weighted energy bound with exponent $ω=\min_i λ_i$.
+For energies comparable to squared distance the guaranteed distance
+exponent is $ω/2$.
 
-Define the RCS 7-tuple `Sigma = (X, Y, U, f, h, S, Pi)` with self-similar recursion. Establish algebraic vocabulary (Mealy coalgebra, lens, trace, decorated cospan, fixed point). Map the Life Agent OS codebase onto this formalism. Show that Eslami's 5-level agency hierarchy, Ashby's ultrastability, Beer's VSM, Active Inference, and the context-engineering lineage (Reflexion / Self-Refine / Voyager / Generative Agents / ACE) all instantiate the same recursive structure.
+[The theorem and proof](sections/stability.tex) distinguish flow derivatives
+from unit-step differences. A time-scale ratio alone leaves the local
+change inequality unproved. The [four-level example](sections/example.tex)
+verifies the budget arithmetic under a common clock. Its ideal nominal
+flows illustrate the assumptions. Actual runtime traces need independent
+validation.
 
-**Not a proof paper** — a definitions-and-mapping paper. The "Rosetta stone" that connects the literatures.
-
-## Outline
-
-1. Introduction: The agent-as-plant thesis
-2. Preliminaries: State-space control, switched systems, Lyapunov stability
-3. The RCS Definition: 7-tuple, recursion, fixed-point property
-4. Algebraic Vocabulary: 5 categorical primitives
-5. Mapping to Life Agent OS: L0-L3 concrete instantiation
-6. Unification: Eslami / Ashby / Beer / Active Inference / Context Engineering -> RCS
-7. Worked example: Context collapse as design-evolution violation (ACE Fig. 2)
-8. Discussion: What the formalism buys us
+The revision also [separates reward accounting from convergence](sections/drive.tex)
+and [checks the quadratic decay rate in the LQR example](sections/lqr.tex).
+The two TeX entry points share their mathematical sections. Run
+`make build-p0 epub-p0 test-lean` from the repository root.
 
 ## Sub-Issues (Linear)
 

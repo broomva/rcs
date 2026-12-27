@@ -20,6 +20,29 @@ jobs:
       - name: Verify latex/parameters.tex matches data/parameters.toml
         run: python3 scripts/gen_parameters_tex.py --check
 
+      - name: Check generated Lean inputs
+        run: make lean-params-check
+
+  lean:
+    name: Lean proofs and axiom audit
+    needs: params-drift-check
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: leanprover/lean-action@841eaf6e2f0625d0822542fb7d8c2ebde453927c # v1.8.0
+        with:
+          lake-package-directory: lean
+          auto-config: 'false'
+          use-mathlib-cache: 'false'
+          use-github-cache: 'false'
+      - run: make lean-cache
+      - run: make test-lean
+
   build-latex:
     name: Build LaTeX
     needs: params-drift-check

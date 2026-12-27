@@ -1,0 +1,131 @@
+\section{Recursive Stability Budget}
+\label{sec:stability}
+
+Fix levels $i=0,\ldots,N$ on a common clock. At a time $t$ under
+consideration, each level has a finite history ending at $t$ on the
+same coupled execution. A history concatenates flow intervals of their
+actual durations, discrete updates of duration one, and instantaneous
+jumps. In a purely discrete model the estimate applies at update
+boundaries. Between samples it requires separate flow bounds.
+
+\begin{assumption}[Local change on the coupled execution]
+\label{ass:per-level}
+At each level the energy $\lyap{i}$ is nonnegative. It is continuous
+on each closed flow segment and differentiable in the interior.
+Write $V$ for its current value and $q$ for its derivative on that
+interior or its forward difference over a unit update. In either
+case there are contributions $p,u,d,\ell$ satisfying
+\begin{equation}
+\label{eq:local-change}
+\begin{aligned}
+ q &\leq p+u+d+\ell, & p &\leq -\decay_i V,\\
+ |u| &\leq L_{\param,i}\rho_i V, &
+ |d| &\leq L_{d,i}\eta_i V,\\
+ \ell &\leq \beta_i\taubar_i V .
+\end{aligned}
+\end{equation}
+Here $\decay_i>0$ and the sensitivities, rate bounds and delay
+bounds are nonnegative. The four terms cover nominal decay,
+adaptation, design evolution and delay, respectively. The bound
+must include any interaction with other levels.
+\end{assumption}
+
+\begin{assumption}[Switches]
+\label{ass:jump}
+At jumps $\lyap{i}^+\leq\nu_i\lyap{i}^-$ with $\nu_i\geq1$.
+The actual jump count $j_i(t)$ along each history satisfies
+\[
+ j_i(t)\leq N_0+t/\tau_{a,i},\qquad \tau_{a,i}>0.
+\]
+Here $N_0$ is a nonnegative integer bounding the initial burst
+at every level, as in Remark~\ref{rem:N0-standing-max}.
+\end{assumption}
+
+\begin{definition}[Stability budget]
+\label{def:budget}
+Define the decay available between switches and the remaining margin by
+\begin{equation}
+\label{eq:budget}
+\begin{aligned}
+ a_i &= \decay_i-L_{\param,i}\rho_i-L_{d,i}\eta_i-\beta_i\taubar_i,\\
+ \stab_i &= a_i-\frac{\ln\nu_i}{\tau_{a,i}} .
+\end{aligned}
+\end{equation}
+All rates use the chosen clock. An absent channel has zero cost.
+\end{definition}
+
+\begin{theorem}[Finite hierarchy]
+\label{thm:recursive}
+Under Assumptions~\ref{ass:per-level} and~\ref{ass:jump}, suppose
+$\stab_i>0$ for every level. For any fixed weights $w_i>0$, let
+$E(t)=\sum_{i=0}^N w_i\lyap{i}(t)$. Then
+\begin{equation}
+\label{eq:composite-decay}
+\begin{aligned}
+ E(t)&\leq K e^{-\omega t} E(0),\\
+ K&=\max_i \nu_i^{N_0},\qquad
+ \omega=\min_i\stab_i>0 .
+\end{aligned}
+\end{equation}
+If the distance $r(t)$ to the equilibrium satisfies
+$c r(t)^2\leq E(t)\leq C r(t)^2$ for constants $c,C>0$, then
+\begin{equation}
+\label{eq:state-rate}
+ r(t)\leq \sqrt{KC/c}\,e^{-\omega t/2}r(0).
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+The local change bound gives $q\leq-a_i V$.
+During a flow of duration $T$, the integrating factor
+$e^{a_i s}V(s)$ has nonpositive derivative in the interior.
+Continuity extends the resulting bound to both endpoints, giving
+a multiplier $e^{-a_i T}$. For a unit update,
+$V_{\mathrm{next}}\leq(1-a_i)V\leq e^{-a_i}V$.
+Each jump contributes at most a factor $\nu_i$.
+Induction over the finite history therefore gives
+\begin{equation}
+\begin{aligned}
+ \lyap{i}(t)&\leq e^{j_i(t)\ln\nu_i-a_i t}\lyap{i}(0)\\
+ &\leq \nu_i^{N_0} e^{-\stab_i t}\lyap{i}(0).
+\end{aligned}
+\end{equation}
+The second inequality uses $\ln\nu_i\geq0$ and the jump count.
+Replacing the multipliers by their common upper bound and summing
+with the positive weights proves the energy estimate.
+Combining the lower comparison at $t$ with the upper comparison at
+zero and taking square roots gives the state estimate.
+\end{proof}
+
+\subsection*{What the hypothesis requires}
+A frozen-controller estimate may bound $p$. It leaves the first
+inequality in Assumption~\ref{ass:per-level} to be proved after reconnecting
+the controllers. Slow adaptation can help establish this inequality.
+Any approximation error must still fit within a quantified bound.
+A dwell-time ratio alone supplies no such estimate. In particular,
+the common-clock assumption precludes comparing rates measured per
+trial, per second and per day without conversion.
+
+\subsection*{Two tests of the exponent}
+The discrete inequality $V_{k+1}-V_k\leq-\decay V_k$ forces
+$\decay\leq1$ when $V_k>0$ and $V_{k+1}\geq0$. The nominal
+$\decay_0=\rcsgammaLzeroDisp$ in the four-level example is a flow
+rate. Over an interval of length $\Delta t$, pure nominal flow
+has multiplier at most $e^{-\decay_0\Delta t}$.
+
+For $x_{k+1}=3x_k/4$ and $V=x^2$, the difference inequality holds
+with equality at $\decay=7/16$. With no perturbations or switches
+the energy estimate holds, yet no constant $K$ bounds
+$|x_k|$ by $K e^{-7k/16}|x_0|$ for all $k$ with $x_0\neq0$.
+Indeed $(3/4)e^{7/16}>1$. If a step takes two seconds, the same
+example also rules out copying the energy exponent per step
+directly to a rate per second.
+
+\subsection*{Formal scope}
+In the Lean~4 development, \texttt{RCS.Local} records
+the local inequalities and \texttt{RCS.Trace} records the
+chronological construction. The theorems \texttt{RCS.hierarchy}
+and \texttt{RCS.state\_rate} prove the two conclusions above.
+For each application the user must supply an energy function and
+verify the change and switch bounds on each execution. The proof
+then yields a deterministic estimate for that execution.
