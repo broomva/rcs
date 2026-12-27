@@ -27,7 +27,9 @@ lean-params-check:
 
 # Limit the initial download to the transitive imports used by these proofs.
 lean-cache:
-	cd lean && lake exe cache get $$(awk '/^import Mathlib[.]/ {print $$2}' RCS/*.lean)
+	cd lean && \
+		modules=$$(awk '/^import Mathlib[.]/ {print $$2}' RCS/*.lean) && \
+		test -n "$$modules" && lake exe cache get $$modules
 
 test-lean: lean-params-check
 	cd lean && lake build && lake env lean -DwarningAsError=true Audit.lean

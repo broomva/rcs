@@ -21,8 +21,11 @@ def literal(value):
 
 def generate(data):
     levels = data["levels"]
-    if data["schema_version"] != 1 or [p["id"] for p in levels] != list(TERMS):
-        raise ValueError("Expected schema 1 with L0 through L3 in order")
+    version = data["schema_version"]
+    if type(version) is not int or version != 1:
+        raise ValueError("Expected integer schema version 1")
+    if [p["id"] for p in levels] != list(TERMS):
+        raise ValueError("Expected L0 through L3 in order")
     cache = data["derived"]["lambda"]
     omega = data["derived"]["omega"]
     if omega["level"] != "L3" or omega["value"] != cache["L3"]:
