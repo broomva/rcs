@@ -1,0 +1,47 @@
+\section{Controlled Systems and Recursion}
+\label{sec:controlled-system}
+
+\begin{definition}[Controlled system]
+\label{def:cs}
+A controlled system is a tuple
+$\rcs=(\X,\Y,\U,\dyn,\obs,\shield,\ctrl)$.
+Its state $x\in\X$ produces observations $\obs(x)\in\Y$.
+Given a finite observation history $H\in\Y^*$, a controller
+$\ctrl:\Y^*\to\U$ proposes an action. The shield
+$\shield:\U\times\X\to\U$ filters it before execution.
+In discrete time the update is
+\[
+  x_{k+1}=\dyn(x_k,\shield(\ctrl(H_k),x_k)).
+\]
+In continuous time $\dyn$ denotes a vector field and
+$\dot x=\dyn(x,u)$ between events. A feedback law may use the
+current observation directly. A sampled controller must specify
+how its action is held between observations.
+\end{definition}
+
+For example, in a Euclidean action space with a nonempty closed
+convex admissible set $\U_{\mathrm{safe}}(x)$, the shield can project
+the proposed action $\tilde u$ onto that set,
+\[
+ \shield(\tilde u,x)=
+ \argmin_{u\in\U_{\mathrm{safe}}(x)}\norm{u-\tilde u}^2 .
+\]
+The local energy calculation must use the action that was executed.
+
+\begin{definition}[Recursive controlled system]
+\label{def:rcs}
+A finite RCS hierarchy consists of systems $\rcs_0,\ldots,\rcs_N$.
+For $i<N$ the next system implements or updates $\ctrl_i$ through
+a specified interface. Its state includes controller parameters or
+configuration, its observations depend on level-$i$ performance,
+and its outputs change the lower policy. At the top a supplied
+policy closes the recursion. Each level exposes the same seven
+components, although their spaces may differ.
+\end{definition}
+
+An implementation must specify the interface between levels.
+For instance, a supervisory output can select the next controller
+gain while a lower feedback law computes the actuator input.
+The induced history-to-action function is the controller component
+of the lower tuple. The theorem applies to the resulting energy
+histories, independently of how the controller is represented.

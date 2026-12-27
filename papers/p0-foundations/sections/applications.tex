@@ -1,0 +1,44 @@
+\section{Instantiation Catalogue}
+\label{sec:instantiations}
+The seven components specify where to look for stability evidence.
+The following examples leave different mathematical obligations.
+
+\begin{itemize}
+\item \textbf{Linear regulation.} For state $x$ and dynamics
+$\dot x=Ax+Bu$, test a quadratic energy against the closed-loop
+matrix as in the appendix. If a barrier filter~\cite{ames2019cbf}
+modifies the input, account for the extra term in the derivative.
+\item \textbf{Dreamer.} For a recurrent latent state and learned
+transition~\cite{hafner2025dreamerv3}, choose a reference and bound
+the change of a latent energy under the policy. Prediction error
+alone leaves the feedback dynamics unspecified.
+\item \textbf{V-JEPA~2.} A predictor and action planner
+\cite{assran2025vjepa2} suggest a prediction-error energy. Its
+decrease under repeated replanning and its comparison to physical
+state error are separate requirements.
+\item \textbf{Language agents.} A controller can act on a folded
+context, with actions restricted by a policy shield
+\cite{wang2026agentspec}. For a random transition a pathwise
+inequality requires control of every allowed outcome. A bound in
+expectation would require a different theorem.
+\item \textbf{Vision--language--action models.} Insulating one model component from another during
+training~\cite{driess2025ki} motivates
+a coupling measurement. A deployment certificate needs bounds
+on the resulting closed-loop trajectories.
+\end{itemize}
+
+\subsection*{Context updates}
+The context collapse documented by Zhang et al.~\cite{zhang2025ace}
+illustrates the difference between a change in token count and a
+change in energy. A rewrite could be modeled as a jump. Estimating
+$\nu_i$ would require bounds on the energy before and after that
+rewrite. An append-only rule also needs a bound on its effect.
+
+\section{Conclusion}
+\label{sec:conclusion}
+A finite hierarchy inherits an energy estimate when its local change
+and switch bounds hold under interaction. The smallest margin sets
+the guaranteed energy exponent. A quadratic comparison transfers half
+this exponent to the state norm. A useful next empirical test is to
+measure the unaccounted change at each level during simultaneous
+updates, including controller redesign and observation delays.

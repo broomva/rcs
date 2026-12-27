@@ -1,0 +1,21 @@
+\section{Observer and Decision Sufficiency}
+\label{sec:observer}
+For fixed initial state $\homostate_0$, let $F$ fold a finite history
+by applying $\homostate_{k+1}=g(\homostate_k,y_k)$ at each event.
+Thus $F(y_0,\ldots,y_k)=\homostate_{k+1}$.
+
+\begin{proposition}[Decision sufficiency]
+\label{prop:sufficient}
+If a policy factors as $\ctrl_1(H)=d(F(H))$ for every history $H$,
+two histories with the same folded state produce the same decision.
+\end{proposition}
+\begin{proof}
+Apply the decision map $d$ to the equality of folded states.
+\end{proof}
+
+This statement concerns the specified policy. It makes no claim
+that the fold reconstructs the plant or predicts future observations.
+Self-observation takes time. If its latency adds to the previous
+bound, replace $\taubar_1$ in Definition~\ref{def:budget} by
+$\taubar_1+\bar\tau_{\mathrm{self}}$. A hysteresis gate can limit switching
+frequency, but its jump cost still enters the margin.

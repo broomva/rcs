@@ -72,3 +72,6 @@ logs/q1-t2-run/*.pid
 # (q1_gate_report.{json,md}) IS committed as an authoritative artifact.
 reports/q1-substrate/jepa-substrate-q1/
 reports/q1-substrate/all-episodes/
+
+# Lake dependencies and build outputs
+/lean/.lake/

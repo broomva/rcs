@@ -1,0 +1,41 @@
+\section{Homeostatic Drive and Reward}
+\label{sec:drive}
+
+\begin{definition}[Homeostatic drive]
+\label{def:drive}
+For a fixed reference $\setpoint{i}$ in a normed state space, set
+$\drive{i}(x)=\norm{x-\setpoint{i}}^2$. A controller may use this
+quantity as a candidate energy or define a reward from its decrease.
+\end{definition}
+
+\begin{proposition}[Undiscounted reward]
+\label{prop:reward}
+Write $D_k=\drive{i}(x_k)$ and $r_k=D_k-D_{k+1}$. For any finite
+history, $\sum_{k=0}^{n-1}r_k=D_0-D_n$.
+\end{proposition}
+\begin{proof}
+The intermediate terms cancel in pairs. This is the identity
+\texttt{RCS.Drive.rewards} in Lean.
+\end{proof}
+
+Drive reduction is one reward construction in homeostatic
+learning~\cite{keramati2014homeostatic}. The identity alone gives
+no convergence guarantee. For example, on the real line let
+$F(x)=0$ for $x\leq 0$ and, for $x>0$, set
+\[
+  b(x)=\frac{1}{\lfloor 1/x\rfloor+1},\qquad
+  F(x)=\frac{x+b(x)}{2}.
+\]
+Then $F(0)=0$ and $F(x)^2<x^2$ at every nonzero state. Yet from
+any $u>0$ all iterates stay above $b(u)>0$. Indeed $y>b(u)$
+implies $\lfloor1/y\rfloor\leq\lfloor1/u\rfloor$, hence
+$b(y)\geq b(u)$ and $F(y)>b(u)$. The map has discontinuities
+arbitrarily close to zero. The quantitative change bound below
+avoids relying on strict decrease alone.
+
+A fixed reference and quadratic cost also leave the optimal-control
+problem open. For the scalar plant $\dot x=Ax+Bu$ with $A=B=0$
+and cost $x^2+u^2$, the algebraic Riccati equation reduces to $1=0$.
+A free-energy interpretation~\cite{friston2009reinforcement,baltieri2019pid}
+requires a specified probabilistic model and a separate comparison
+with the drive. We make no such identification in the stability proof.

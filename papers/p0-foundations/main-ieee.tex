@@ -1,7 +1,7 @@
 % =============================================================================
 % RCS --- Formal Definitions (IEEE Conference Format)
 % Recursive Controlled Systems: Core mathematical framework
-% Compile: tectonic rcs-definitions-ieee.tex
+% Compile: tectonic main-ieee.tex
 % =============================================================================
 \documentclass[conference]{IEEEtran}
 \IEEEoverridecommandlockouts
@@ -52,22 +52,7 @@ A Self-Similar Formalization for\\Autonomous AI Agents}
 \maketitle
 
 \begin{abstract}
-We introduce the Recursive Controlled System (RCS), a control-theoretic
-\emph{type signature} $\rcs = (\X, \Y, \U, \dyn, \obs, \shield, \ctrl)$
-whose controller~$\ctrl$ is itself an RCS at the next hierarchical
-level.  The formalization is agnostic with respect to the controller
-class: classical regulators, latent world models, JEPA-family
-predictors, and LLM-based policies each enter as instantiations that
-discharge the same assumptions on their own state space.  We define the
-homeostatic drive as a common notation covering Lyapunov, reward, and
-free-energy interpretations in their respective regimes.  Extending the
-stability budget of Eslami \& Yu~\cite{eslami2026control} to
-finite-depth hierarchies, we prove by induction on depth~$N$ that if
-the per-level stability budget is positive and a time-scale-separation
-bound holds, the composite state decays exponentially at rate
-$\omega_N = \min_i \stab_i$.  An instantiation catalogue illustrates
-how LQR, Dreamer, V-JEPA~2, and LLM controllers populate the type
-signature.
+\input{sections/abstract}
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -76,66 +61,8 @@ signature.
 \end{IEEEkeywords}
 
 % =============================================================================
-\section{Introduction}
-% =============================================================================
+\input{sections/introduction}
 
-Autonomous AI agents increasingly operate as controllers of complex
-systems, from energy microgrids to software infrastructure.  Yet the
-agent itself---its internal state, cognitive resources, and economic
-constraints---is a dynamical system that must also be regulated.  This
-creates a recursive structure: one controller regulates a plant, a
-meta-controller regulates the first controller, and a governance layer
-constrains the meta-controller.
-
-\paragraph{Framework, not instantiation.}
-We formalize this structure \emph{agnostically with respect to the
-controller implementation}.  The Recursive Controlled System (RCS) is a
-7-tuple $\rcs = (\X, \Y, \U, \dyn, \obs, \shield, \ctrl)$---a
-\emph{type signature} over which stability theorems
-operate---not a commitment to any particular plant or policy class.
-Concrete controllers (classical LQR
-regulators~\cite{khalil2002nonlinear}, Dreamer-style latent world
-models~\cite{hafner2025dreamerv3}, JEPA-family
-predictors~\cite{assran2025vjepa2}, and LLM-based
-policies~\cite{bhargava2023magic,soatto2023taming}) are
-\emph{instantiations} of the type signature, each entering by
-discharging the per-level assumptions in its own regime.
-Section~\ref{sec:instantiations} catalogues four representative
-instantiations with their stability witnesses.
-
-\paragraph{Open problem this paper addresses.}
-The closest published articulation of the same ambition is LeCun's
-position paper~\cite{lecun2022path}, which sketches a six-module
-autonomous agent architecture with an intrinsic cost module whose
-stability is \emph{assumed} rather than derived, and an informal
-hierarchical JEPA (H-JEPA) whose composite stability is not stated as a
-theorem.  Our finite-depth induction (Theorem~\ref{thm:recursive})
-closes this gap: given per-level assumptions that modern world
-models~\cite{hafner2025dreamerv3,assran2025vjepa2}, classical
-regulators~\cite{khalil2002nonlinear}, and LLM controller
-architectures~\cite{bhargava2023magic,soatto2023taming,wang2026agentspec}
-are each known to satisfy on their respective state spaces, we obtain
-composite exponential stability for any hierarchy of finite depth.
-
-\paragraph{Contributions.}
-\begin{enumerate}
-  \item The RCS definition as a recursive type signature
-        (Section~\ref{sec:rcs}).
-  \item The homeostatic drive as a common notation covering three
-        regime-restricted interpretations (Section~\ref{sec:drive}).
-  \item A recursive stability budget extending Eslami \& Yu's
-        Theorem~2~\cite{eslami2026control} to finite-depth hierarchies,
-        proven by induction on depth (Section~\ref{sec:stability}).
-  \item An instantiation catalogue showing how LQR, Dreamer, V-JEPA~2,
-        and LLM-as-controller each discharge the assumptions
-        (Section~\ref{sec:instantiations}).
-  \item The EGRI meta-controller as an instance of~$\rcs_2$, with two
-        of its Five Laws admitting derived formal content and the
-        remaining three recast as design principles
-        (Section~\ref{sec:egri}).
-\end{enumerate}
-
-% =============================================================================
 \section{Preliminaries}
 \label{sec:prelim}
 % =============================================================================
@@ -159,246 +86,17 @@ A switching signal $\mode(t)$ has \emph{average dwell time} $\taua$ if
 $N_\mode(t, t{+}T) \leq N_0 + T/\taua$ for all $t, T \geq 0$.
 \end{definition}
 
-\begin{remark}[Standing-max convention for $N_0$]
+\begin{remark}[A common burst bound]
 \label{rem:N0-standing-max}
-In the recursive setting (Theorem~\ref{thm:recursive}), we write
-$N_0 := \max_i N_{0,i}$, where $N_{0,i}$ is the chatter bound of
-level~$i$'s switching signal; (H5) is read under this convention.
+For a finite hierarchy use $N_0=\max_i N_{0,i}$, the largest
+of the individual integer burst allowances. Each switch count
+still uses its own average dwell time.
 \end{remark}
 
-% =============================================================================
-\section{Controlled System}
-\label{sec:controlled-system}
-% =============================================================================
+\input{sections/systems}
+\input{sections/drive}
+\input{sections/stability}
 
-\begin{definition}[Controlled System]
-\label{def:cs}
-A \emph{Controlled System} is a 7-tuple
-$\rcs = (\X, \Y, \U, \dyn, \obs, \shield, \ctrl)$
-where $\X$ is the state space, $\Y$ the observation space, $\U$ the
-control input space, $\dyn : \X \times \U \to \X$ the dynamics,
-$\obs : \X \to \Y$ the observation map, $\shield : \U \times \X \to \U$
-the safety shield, and $\ctrl : \Y^* \to \U$ the controller.
-
-The shield filters unsafe actions via:
-\begin{equation}
-  u_{\text{safe}} = \shield(\tilde{u}, x)
-  = \argmin_{u \in \U_{\text{safe}}(x)} \norm{u - \tilde{u}}^2.
-\end{equation}
-\end{definition}
-
-% =============================================================================
-\section{Recursive Controlled System}
-\label{sec:rcs}
-% =============================================================================
-
-\begin{definition}[Recursive Controlled System]
-\label{def:rcs}
-A \emph{Recursive Controlled System} (RCS) is a Controlled System
-$\rcs = (\X, \Y, \U, \dyn, \obs, \shield, \ctrl)$ where
-$\ctrl = \rcs' = (\X', \Y', \U', \dyn', \obs', \shield', \ctrl')$.
-
-This produces a hierarchy $\Li{0}, \Li{1}, \Li{2}, \ldots$ where level
-$\Li{i}$ has controller $\Li{i+1}$, state $\X_{i+1}$ includes the
-parameters of $\Li{i}$'s controller, observation $\Y_{i+1}$ derives from
-$\Li{i}$'s performance, and control $\U_{i+1}$ modifies $\Li{i}$'s
-behavior.
-\end{definition}
-
-\begin{remark}[Structural self-similarity]
-\label{rem:structural-self-similarity}
-The same 7-tuple signature is reused at every level; in practice, the
-hierarchy has finite depth $N \leq 4$ (plant, adapter, meta-controller,
-governance).  The recursion is notational convenience, and
-Theorem~\ref{thm:recursive} proves composite stability by induction on
-this finite depth, without invoking a categorical fixed point.
-\end{remark}
-
-% =============================================================================
-\section{Homeostatic Drive as Lyapunov Function}
-\label{sec:drive}
-% =============================================================================
-
-\begin{definition}[Homeostatic drive]
-\label{def:drive}
-At level $\Li{i}$, the \emph{homeostatic drive} is
-$\drive{i}(x) = \norm{x - \setpoint{i}}^2$,
-where $\setpoint{i}$ is the setpoint at level $i$.
-\end{definition}
-
-\begin{proposition}[Three regime-restricted interpretations of $\drive{i}$]
-\label{prop:triple}
-The drive $\drive{i}$ admits three interpretations, each holding in its
-own regime:
-(1)~a \textbf{Lyapunov function} certifying asymptotic stability in the
-quadratic-$V$ regime where Assumption~\ref{ass:per-level}
-holds~\cite{khalil2002nonlinear};
-(2)~a \textbf{reward signal} via drive reduction
-$r_k = \drive{i}(x_k) - \drive{i}(x_{k+1})$, for bounded physiological
-drives with pre-specified setpoints~\cite{keramati2014homeostatic};
-(3)~a \textbf{free-energy bound} under linear-Gaussian generative
-models with prior preferences at~$\setpoint{i}$, recovering active
-inference~\cite{baltieri2019pid,friston2009reinforcement}.
-The three readings coincide exactly when \textbf{(A)}~the dynamics
-are linear-in-state $\dot{x} = Ax + Bu$ with quadratic cost
-$x^\top Q x + u^\top R u$ ($Q \succeq 0$, $R \succ 0$), and
-\textbf{(B)}~$\setpoint{i}$ is pre-specified and held constant.
-Under (A)+(B), \emph{Lyap\,$\Leftrightarrow$\,reward} via the Riccati
-value $V(x) = x^\top P x$ (drive-reduction equals value
-decrement~\cite{khalil2002nonlinear}); \emph{Lyap\,$\Leftrightarrow$\,
-free-energy} because the Gaussian-prior free-energy bound is tight
-and equals $V$ up to a log-partition constant~\cite{baltieri2019pid};
-\emph{reward\,$\Leftrightarrow$\,free-energy} by composition.  Outside
-(A)+(B) the readings diverge: a single notation unifies them, a
-single theorem does not.
-\end{proposition}
-
-Unlike unbounded reward maximization, $\drive{i}$ saturates at
-$\drive{i}(\setpoint{i}) = 0$, which \emph{prevents unbounded resource
-acquisition} once equilibrium is
-reached~\cite{mineault2024neuroai}; this is narrower than ``safety''
-in the specification-gaming or Goodharting sense, which remains
-outside the scope of this paper.
-
-% =============================================================================
-\section{Recursive Stability Budget}
-\label{sec:stability}
-% =============================================================================
-
-We extend Eslami \& Yu's stability budget~\cite{eslami2026control} to the
-recursive case.
-
-\begin{assumption}[Per-level Lyapunov functions]
-\label{ass:per-level}
-For each $\Li{i}$, there exists $\lyap{i} : \X_i \to \setR_{\geq 0}$ with
-$\underline{\alpha}_i \norm{x}^2 \leq \lyap{i}(x)
-\leq \bar{\alpha}_i \norm{x}^2$.
-\end{assumption}
-
-\begin{assumption}[Frozen decay]
-\label{ass:decay}
-With higher-level variables held constant:
-$\lyap{i}(x_{k+1}) - \lyap{i}(x_k) \leq -\decay_i \lyap{i}(x_k)$
-for some $\decay_i > 0$.
-\end{assumption}
-
-\begin{assumption}[Coupling bounds]
-\label{ass:coupling}
-Adaptation: $|\partial \lyap{i}/\partial\param \cdot \dot\param_i|
-\leq L_{\param,i}\rho_i\lyap{i}$.
-Design: $|\partial \lyap{i}/\partial d \cdot \dot d_i|
-\leq L_{d,i}\eta_i\lyap{i}$.
-Delay: $\Delta_\tau \lyap{i} \leq \beta_i\taubar_i\lyap{i}$.
-Jumps: $\lyap{i}(x_k^+) \leq \nu_i\lyap{i}(x_k^-)$.
-\end{assumption}
-
-\begin{definition}[Stability budget]
-\label{def:budget}
-The \emph{stability budget} at level $\Li{i}$ is:
-\begin{equation}
-  \boxed{
-  \stab_i = \decay_i - L_{\param,i}\rho_i - L_{d,i}\eta_i
-  - \beta_i\taubar_i - \frac{\ln\nu_i}{\taua[i]}
-  }
-  \label{eq:budget}
-\end{equation}
-\end{definition}
-
-\paragraph{Standing hypotheses.}
-For a finite RCS hierarchy $\rcs_0, \ldots, \rcs_N$ with
-$\ctrl_i = \rcs_{i+1}$ for $i < N$, take the following as standing:
-\textbf{(H1)}~per-level Lyapunov, Assumption~\ref{ass:per-level};
-\textbf{(H2)}~frozen decay $\decay_i > 0$, Assumption~\ref{ass:decay};
-\textbf{(H3)}~adaptation coupling with $L_{\param,i}, \rho_i$ (vacuous
-at $i = N$);
-\textbf{(H4)}~design coupling with $L_{d,i}, \eta_i$ (vacuous at $i = N$);
-\textbf{(H5)}~delay, jump, and dwell parameters
-$\beta_i, \taubar_i, \nu_i, \taua[i]$,
-Assumption~\ref{ass:coupling};
-\textbf{(H6)}~time-scale separation:
-$\taua[i+1] \geq c \cdot \taua[i]$ with $c > c^\star_i$ for every
-$i < N$, where the level-$i$ Tikhonov rate $c^\star_i$ is given
-by~\eqref{eq:tikhonov-rate};
-\textbf{(H7)}~positive budget: $\stab_i > 0$ for every $i$.
-
-\begin{theorem}[Recursive stability, inductive form]
-\label{thm:recursive}
-Under (H1)--(H7), any finite RCS hierarchy of depth $N \geq 0$ admits a
-composite Lyapunov function
-$\lyap{\leq N}: \prod_{i=0}^{N} \X_i \to \setR_{\geq 0}$ and scalars
-$K_N > 0$, $\omega_N > 0$ with
-\begin{align}
-  \lyap{\leq N}(\chi(t))
-    &\leq K_N\, e^{-\omega_N t}\, \lyap{\leq N}(\chi(0)), \\
-  \omega_N &= \min_{0 \leq i \leq N} \stab_i > 0.
-\end{align}
-\end{theorem}
-
-\begin{proof}
-Let $P(N)$ denote the claim for depth $\leq N$.  We induct on~$N$.
-
-\emph{Base case ($N=0$).}  With (H3) and (H4) vacuous at the top, (H1)
-and (H2) at $i=0$ combined with (H5) and the Hespanha--Morse
-dwell-time formula~\cite{hespanha1999stability} yield
-$\lyap{0}(t) \leq \nu_0^{N_0} e^{-\stab_0 t} \lyap{0}(0)$.
-Set $\lyap{\leq 0} := \lyap{0}$, $\omega_0 := \stab_0 > 0$ by (H7).
-
-\emph{Inductive step.}  Given $P(n)$, consider depth $n+1$.  Apply
-$P(n)$ to the sub-hierarchy $\rcs_0, \ldots, \rcs_n$, with $\rcs_{n+1}$
-supplying the quasi-static adaptation/design perturbations to
-level~$n$.  By (H3),
-$|\partial\lyap{n}/\partial\param_n \cdot \dot{\param}_n|
-\leq L_{\param,n}\rho_n \lyap{n}$, with $\dot{\param}_n$ the rate
-delivered by $\rcs_{n+1}$; by (H4),
-$|\partial\lyap{n}/\partial d_n \cdot \dot{d}_n|
-\leq L_{d,n}\eta_n \lyap{n}$ analogously.  Summed, the cross-level
-coupling into level~$n$ is bounded by
-$(L_{\param,n}\rho_n + L_{d,n}\eta_n)\lyap{n}$---exactly the two
-terms already subtracted in $\stab_n$ (Def.~\ref{def:budget}).  Hence
-$\lyap{n}$ decays at rate $\stab_n$ along the full trajectory, and
-the inductive hypothesis yields $\lyap{\leq n}$ at rate
-$\omega_n = \min_{i \leq n} \stab_i$.  At level~$n+1$, (H1), (H2),
-and (H5) with vacuous (H3)--(H4) yield
-$\lyap{n+1}(t) \leq \nu_{n+1}^{N_0} e^{-\stab_{n+1} t}
-\lyap{n+1}(0)$.  A bare $c > 1$ in (H6) is insufficient; define
-\begin{equation}
-  c^\star_n
-    := 1 + \kappa
-      \frac{L_{\param,n}\rho_n + L_{d,n}\eta_n + \beta_n\taubar_n}
-           {\decay_n},
-  \label{eq:tikhonov-rate}
-\end{equation}
-with $\kappa > 0$ the universal constant from the boundary-layer
-interconnection bound in the proof of
-Khalil~\cite{khalil2002nonlinear} Thm.~11.4.  $c^\star_n$ depends only
-on Level-$n$ constants and exceeds~$1$ whenever any coupling term is
-nonzero.  Strengthening (H6) to
-$\taua[n+1] \geq c\,\taua[n]$ with $c > c^\star_n$ discharges the
-time-scale hypothesis of Tikhonov's singular-perturbation theorem
-(Khalil~\cite{khalil2002nonlinear}~Thm.~11.4 /
-Liberzon~\cite{liberzon2003switching}~Thm.~3.1).  Choosing
-$\alpha_{n+1} > 0$ per the standard Tikhonov construction and setting
-\begin{equation}
-  \lyap{\leq n+1}(\chi)
-    := \lyap{\leq n}(x_0,\ldots,x_n) + \alpha_{n+1}\lyap{n+1}(x_{n+1}),
-\end{equation}
-the Tikhonov bound yields
-$\Delta \lyap{\leq n+1} \leq -\min(\omega_n, \stab_{n+1})
-\lyap{\leq n+1}$, giving
-$\omega_{n+1} = \min(\omega_n, \stab_{n+1})
-= \min_{i \leq n+1} \stab_i$ which is positive by (H7).
-\end{proof}
-
-\begin{remark}[Orphan check]
-\label{rem:orphan-check}
-Every standing hypothesis is invoked at least once: (H1), (H2), (H5)
-in the base case and the top-level bound; (H3), (H4) in the coupling
-step where they enter $\stab_n$ through the inductive hypothesis;
-(H6) in the Tikhonov invocation; (H7) in the positivity of
-$\omega_N$.
-\end{remark}
-
-% =============================================================================
 \section{EGRI as Level~2 Meta-Controller}
 \label{sec:egri}
 % =============================================================================
@@ -407,17 +105,22 @@ The Evaluator-Governed Recursive Improvement (EGRI) framework instantiates
 $\rcs_2$ with artifact state as $\X_2$, evaluator scores as $\Y_2$, mutation
 operators as $\U_2$, and budget closure + rollback as $\shield_2$.
 
-\paragraph{Two laws admit formal content.}  Two of the Five Laws of
-EGRI follow directly from the stability budget:
+\subsection*{Design requirements}
+The following requirements govern the implementation of EGRI.
+They are additional constraints on evaluation and resource use.
+The stability estimate only constrains a mutation once its effect
+on the lower level has been bounded.
+
 \begin{law}[Mutation--evaluation proportionality]
 \label{law:capacity}
-$|\M| \leq \text{capacity}(\score)$ (Ashby~\cite{ashby1956introduction}).
+Limit the set of mutations to what the evaluator can distinguish,
+following the idea of requisite variety~\cite{ashby1956introduction}.
 \end{law}
 \begin{law}[Budget closure]
 \label{law:budget}
-$\budget(t_{k+1}) < \budget(t_k)$; $\budget = 0 \Rightarrow$ halt.
+Each funded trial reduces the remaining budget. Halt at exhaustion.
 \end{law}
-\paragraph{Three design principles.}  The remaining three are
+\subsection*{Three design principles}  The remaining three are
 \emph{design principles}: policy statements that shape the
 meta-controller but do not follow from the stability budget and are
 not invoked in any proof.
@@ -429,40 +132,9 @@ principle is motivating but not derived for arbitrary artifacts.
 \textbf{(DP3)~Rollback guarantee:} promoted states are required, by
 design, to form a forward-invariant set under the rollback operation.
 
-\begin{proposition}[EGRI--stability coupling]
-For $\stab_1 > 0$, the EGRI mutation magnitude must satisfy:
-\begin{equation}
-  \eta_1 < \frac{\decay_1 - L_{\param,1}\rho_1 - \beta_1\taubar_1
-  - \ln\nu_1/\taua[1]}{L_{d,1}}.
-\end{equation}
-\end{proposition}
+\input{sections/mutation}
+\input{sections/observer}
 
-% =============================================================================
-\section{Observer: Fold as Sufficient Statistic}
-\label{sec:observer}
-% =============================================================================
-
-\begin{definition}[Fold observer]
-\label{def:fold}
-At level $\Li{1}$, the \emph{fold observer} computes
-$\homostate_{k+1} = \text{fold}(\homostate_k, y_k)$---a Mealy
-accumulator over the event stream.  The analogy with a Luenberger
-observer (with $A = I$ and full gain on measurements) holds only when
-plant dynamics are slower than the folding rate; outside that regime,
-the Luenberger framing is notational rather than technical, and no
-plant-prediction cancellation is performed.
-\end{definition}
-
-\begin{proposition}[Sufficiency]
-If $\ctrl_1(y_0, \ldots, y_k) = \ctrl_1(\homostate_k)$, then $\homostate_k$
-is a sufficient statistic for regulation decisions.
-\end{proposition}
-
-Self-observation consumes resources, adding a reflexive delay
-$\taubar_{\text{self}}$ to the budget.  Hysteresis gates (deadband + dwell
-time) prevent self-referential oscillation.
-
-% =============================================================================
 \section{Multi-Agent Extension}
 \label{sec:fleet}
 % =============================================================================
@@ -478,153 +150,12 @@ resilience~\cite{chacon2025cooperative}:
 \end{equation}
 
 % =============================================================================
-\section{Instantiation Catalogue}
-\label{sec:instantiations}
-% =============================================================================
+\input{sections/example}
+\input{sections/applications}
 
-The RCS 7-tuple is a \emph{type signature}.  Each concrete controller
-populates the signature by discharging the per-level assumptions
-(H1)--(H5) on its own state space.  Table~\ref{tab:instantiations}
-lists four representative instantiations with the published result
-that supplies the per-level~$\decay_i > 0$ required by (H2).  The
-table is not exhaustive: additional instantiations (PID-style
-activation steering, CBF-QP over continuous plants, EGRI as $\rcs_2$)
-can be added by identifying their state space, dynamics, shield, and
-per-level decay witness.
+\appendices
+\input{sections/lqr}
 
-\begin{table}[h]
-\centering
-\scriptsize
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{@{}p{1.0cm}p{1.1cm}p{1.4cm}p{1.3cm}p{2.4cm}@{}}
-\toprule
-\textbf{Instance} & \textbf{$\X$} & \textbf{$\dyn$} & \textbf{$\shield$} & \textbf{$\decay_i$ witness}\\
-\midrule
-LQR / classical
-  & $\setR^n$
-  & $Ax+Bu$
-  & CBF~\cite{ames2019cbf}
-  & Riccati / LMI; quadratic~$V$~\cite{khalil2002nonlinear}\\
-\addlinespace
-Dreamer actor--critic
-  & Latent $z$
-  & RSSM (Lip.)
-  & Barrier
-  & Spectral bound + symlog/KL~\cite{hafner2025dreamerv3}\\
-\addlinespace
-V-JEPA~2
-  & Latent $\hat z$
-  & JEPA + CEM
-  & Intrinsic cost
-  & Horizon-$T$ pred.\ error~\cite{assran2025vjepa2}\\
-\addlinespace
-LLM ctrl.
-  & Context (shift-grow)
-  & Stochastic kernel~\cite{bhargava2023magic}
-  & AgentSpec~\cite{wang2026agentspec}
-  & $\sigma_{\max}$ + lift~\cite{soatto2023taming}\\
-\bottomrule
-\end{tabular}
-\caption{Four instantiations of the RCS type signature.  The
-decay-witness column supplies (H2); per-level (H1, H3--H5) follow from
-each row's state-space conventions; the global conditions (H6)--(H7)
-are imposed on the composed hierarchy.  When (H1, H3--H7) also hold,
-Theorem~\ref{thm:recursive} composes levels into a finite-depth
-hierarchy with $\omega_N > 0$.}
-\label{tab:instantiations}
-\end{table}
-
-Two observations.  First, the LLM row discharges (H1)--(H2) in the
-meaning-space quotient of~\cite{soatto2023taming}, not in the raw
-token space; the attention spectral bound
-of~\cite{bhargava2023magic} provides the contraction rate on the
-lifted state.  Second, the four rows use four different mathematical
-frameworks (classical Lyapunov, learned latent dynamics, energy-based
-world models, discrete stochastic kernels) yet all fit the same
-7-tuple signature---which is the point of the type-signature framing.
-
-% =============================================================================
-\section{Conclusion}
-\label{sec:conclusion}
-% =============================================================================
-
-We introduced the Recursive Controlled System, a self-similar formalization
-where the same 7-tuple structure applies at every level of the agent
-hierarchy.  The recursive stability budget~\eqref{eq:budget} provides
-quantitative conditions for composite stability, unifying adaptation rate,
-switching frequency, delay, and design evolution costs.  The homeostatic
-drive admits a \emph{regime-restricted triple interpretation} as
-Lyapunov function, reward signal, and negative free energy
-(Proposition~\ref{prop:triple}); each reading holds under stated
-conditions, not universally.  Of EGRI's five statements, two (capacity,
-budget closure) map to stability inequalities used in the budget, while
-the remaining three (DP1--DP3) are design principles that shape the
-meta-controller but do not follow from the budget and are not invoked
-in any proof.
-
-Future work includes full proofs under weaker time-scale separation
-assumptions, empirical validation on the Life Agent OS~\cite{eslami2026control},
-and extension to fleet cooperative resilience in Colombian non-interconnected
-energy zones.
-
-% =============================================================================
-\appendix
-\section{LQR instantiation: end-to-end discharge of (H1)--(H7)}
-\label{sec:app-lqr}
-% =============================================================================
-
-We instantiate the framework on the Linear-Quadratic Regulator (LQR)
-and discharge each standing hypothesis with a closed-form witness,
-establishing the audit template for other Catalogue rows.
-
-\paragraph{A.1 Plant and control law.}
-$\X_0 = \setR^n$, $\U_0 = \setR^m$,
-$\dot{x} = Ax + Bu$ with $(A, B)$ stabilizable, observation
-$h(x) = Cx$, quadratic cost $\int (x^\top Q x + u^\top R u)\,dt$
-with $Q \succeq 0$, $R \succ 0$.  Shield $\shield_0$ is a control
-barrier function per Ames~\cite{ames2019cbf}.  The LQR gain
-$K = R^{-1} B^\top P$ comes from the algebraic Riccati equation
-$A^\top P + P A - P B R^{-1} B^\top P + Q = 0$, $P \succ 0$.
-
-\paragraph{A.2 Decay witness $\stab_0$ (discharges (H2)).}
-Stabilizability gives a unique $P \succ 0$ and a Hurwitz
-$A_{\text{cl}} := A - BK$~\cite{khalil2002nonlinear}.  Take
-$\stab_0 := -\max_i \Re \lambda_i(A_{\text{cl}}) > 0$ (spectral
-abscissa).
-
-\paragraph{A.3 Lyapunov construction (discharges (H1)).}
-Set $\lyap{0}(x) := x^\top P x$, so
-$\lambda_{\min}(P) \norm{x}^2 \leq \lyap{0}(x) \leq
-\lambda_{\max}(P) \norm{x}^2$ (Assumption~\ref{ass:per-level}).
-Then $\dot{\lyap{0}} = -x^\top (Q + K^\top R K) x
-\leq -\stab_0 \lyap{0}$.
-
-\paragraph{A.4 Discharging (H3)--(H5).}
-With $K$ fixed, $\rho_0 = 0$ and (H3) holds with zero coupling;
-under level-1 retuning, $L_{\param,0}$ is bounded by smoothness of
-$P$ in $(A, B, Q, R)$ via the ARE (analogously for (H4) with
-$(Q, R)$ updates).  Absent mode switching, $\nu_0 = 1$,
-$\taua[0] = \infty$ vacuously; CBF-induced switching is computable
-from the safe-set geometry~\cite{ames2019cbf}.
-
-\paragraph{A.5 Composition with Level 1.}
-Let $\rcs_1$ retune $(Q, R)$ on a slower timescale from the running
-tracking error via $\dot{Q} = -\eta_1 \nabla J(e, Q)$ (convex $J$),
-yielding $L_{d,1}\eta_1 = \eta_1 \norm{\nabla J}_\infty$ explicitly.
-Assuming $\stab_1 > 0$ (Definition~\ref{def:budget}), verify (H6)
-with $c > c^\star_0$ from~\eqref{eq:tikhonov-rate} using the
-Section~A.2--A.4 constants, and pick $\taua[1] \geq c \taua[0]$.
-Theorem~\ref{thm:recursive} concludes composite stability at rate
-$\omega = \min(\stab_0, \stab_1)$.
-
-\paragraph{A.6 Takeaway.}
-LQR is a full working instance: every hypothesis has a closed-form
-witness.  The same template audits any Catalogue row, even where
-witnesses are harder to state analytically.
-
-% =============================================================================
-% BIBLIOGRAPHY
-% =============================================================================
 \bibliographystyle{IEEEtran}
 \bibliography{\SHAREDLATEX/references}
 

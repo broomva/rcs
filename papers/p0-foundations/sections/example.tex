@@ -1,0 +1,54 @@
+\section{A Four-Level Budget}
+\label{sec:closure}
+In the Life Agent OS example, the plant, internal regulation,
+controller optimization and governance occupy levels zero through
+three. A governance policy can contain a model of the hierarchy it
+regulates. Such self-reference is a modeling choice. Its consequences
+for the local change bound depend on the update mechanism.
+
+\begin{proposition}[Numerical margins]
+\label{prop:governance}
+For the four rows in \texttt{data/parameters.toml}, all four margins
+are positive and $\omega=\stab_3$.
+\end{proposition}
+\begin{proof}
+Table~\ref{tab:budgets} gives the values rounded to six decimal places.
+For each row the Lean proof bounds the error by less than
+$5\times10^{-7}$. The intervals are positive and disjoint in the
+indicated order. To bound $\ln\nu$, put $z=1-1/\nu$. For
+$0\leq z<1$, the error after summing $z^k/k$ for $k=1,\ldots,m$
+is at most $z^{m+1}/(1-z)$ by the geometric tail bound.
+\end{proof}
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}llr@{}}
+\toprule
+Level & Role & Margin $\stab_i$\\
+\midrule
+$\Li{0}$ & Plant & $\rcsmarginLzero$\\
+$\Li{1}$ & Autonomic & $\rcsmarginLone$\\
+$\Li{2}$ & Optimization & $\rcsmarginLtwo$\\
+$\Li{3}$ & Governance & $\rcsmarginLthree$\\
+\bottomrule
+\end{tabular}
+\caption{Computed margins for the example inputs. A common time
+unit is required to interpret their minimum as a rate.}
+\label{tab:budgets}
+\end{table}
+
+The delay share is $\beta_i\taubar_i/(\decay_i-\stab_i)$.
+At level three, the delay cost $\rcsdelaycostLthreeDisp$ accounts
+for between $99.94\%$ and $99.95\%$ of the total cost. At level one
+the share is between $56.48\%$ and $56.49\%$. The shares use the
+unrounded margins.
+
+The Lean theorem \texttt{four\_levels} specializes the energy bound
+to these inputs, conditional on the actual histories and jump counts.
+For example, \texttt{nominal\_run} constructs a valid history
+at each level with $V_i(t)=e^{-\gamma_i t}$, unit initial energy,
+zero perturbations and no jumps. This gives a concrete realization
+of the hypotheses for ideal flows. A runtime application must additionally
+calibrate time units, justify the coefficients and check the hypotheses
+along executions, including governance updates.

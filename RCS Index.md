@@ -10,7 +10,7 @@ aliases:
   - Recursive Controlled Systems
   - RCS
 created: "2026-04-16"
-updated: "2026-09-06"
+updated: "2026-12-27"
 ---
 
 # RCS — Recursive Controlled Systems
@@ -26,13 +26,13 @@ Formal control-theoretic foundation for autonomous AI agents, where the agent it
 - [[life-rcs-mapping]] — Life Agent OS → RCS mapping table with Rust types, file paths, line numbers (BRO-704)
 - [[holon-rcs-mapping]] — holon → RCS mapping: the unit slot by slot (L0 full, L1 thin, weights = X₂), the factory as P6 horizontal composition at L0 only, the training loop as the EGRI 9-tuple; three deliberate divergences (BRO-2441)
 - [[framework-unification]] — Framework unification: Eslami/Ashby/Beer/Active Inference → RCS (BRO-705)
-- [[self-referential-closure]] — Self-referential closure: the RCS paper IS a Level 3 artifact (Proposition 4)
+- [[self-referential-closure]] — Self-referential closure: governance as a level of the hierarchy
 
 ## Papers
 
 | # | Title | Status | Linear | Target Venue |
 |---|-------|--------|--------|-------------|
-| P0 | [[p0-foundations/README\|RCS Foundations]] | Drafting (12 PRs landed, π₀-family instantiation added) | BRO-697 | Workshop (Dec 2026) |
+| P0 | [[p0-foundations/README\|RCS Foundations]] | Revised draft with [Lean proofs](lean/README.md) | BRO-697 | Workshop (Dec 2026) |
 | P1 | [[p1-stability/README\|Empirical Budget Validation]] | Scaffold (PROTOCOL + root-Makefile p1 build targets landed PR #14) | BRO-698 | CDC/L4DC (May 2027) |
 | P2 | [[p2-egri/README\|EGRI as Meta-Controller]] | Planned | BRO-699 | ICML/AAMAS (May 2027) |
 | P3 | [[p3-observers/README\|Self-Referential Observers]] | Planned | BRO-700 | AAAI (Sep 2027) |
@@ -66,7 +66,7 @@ Concepts promoted to the knowledge graph:
 ## Key References
 
 - [[eslami-2026-control-theoretic-agentic]] — 5-level agency hierarchy
-- [[keramati-gutkin-2014]] — Homeostatic drive = Lyapunov = reward
+- [[keramati-gutkin-2014]] — Homeostatic drive and reward
 - [[ashby-1952-design-for-a-brain]] — Ultrastability
 - [[beer-1972-brain-of-the-firm]] — Viable System Model
 - [[quijano-2017-population-games]] — Evolutionary dynamics for distributed control
