@@ -16,7 +16,7 @@ params: latex/parameters.tex lean-params
 latex/parameters.tex: data/parameters.toml scripts/gen_parameters_tex.py
 	python3 scripts/gen_parameters_tex.py
 
-params-check:
+params-check: lean-params-check
 	python3 scripts/gen_parameters_tex.py --check
 
 lean-params:

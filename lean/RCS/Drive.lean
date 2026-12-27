@@ -16,7 +16,7 @@ theorem rewards (D : ℕ → ℝ) (n : ℕ) :
 def CARE (A B Q R P : ℝ) : Prop := 2 * A * P - (P * B)^2 / R + Q = 0
 
 /-- Fixed setpoint 0, A = B = 0, Q = R = 1. The dynamics are identically
-zero for every input. Conditions (A) and (B) allow this uncontrollable mode. -/
+zero for every input. A fixed setpoint and quadratic cost allow this uncontrollable mode. -/
 theorem riccati_counterexample :
     (0 : ℝ) ≤ 1 ∧ (0 : ℝ) < 1 ∧
     (∀ x u : ℝ, 0 * x + 0 * u = 0) ∧ ¬ ∃ P : ℝ, CARE 0 0 1 1 P := by
