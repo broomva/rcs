@@ -1,0 +1,13 @@
+A stability monitor can report a negative margin long after an
+isolated pause. We trace this behavior to the Level~1 estimator in
+Life Agent OS. We replay 10,809 controlled inputs and two matched
+histories through the Rust implementation. With a 30-second hold,
+the first negative reading occurs at a maximum inter-event gap
+between 898 and 948 milliseconds across the nine activity profiles.
+A gap of at least 948 milliseconds keeps the estimate negative for
+the lifetime of that estimator under the same hold, even if activity
+subsequently falls to zero. Lean~4 proves the sign rule for a
+real-arithmetic model and bounds what a single level can tell us
+about the hierarchy. These experiments measure the response of the
+estimator. Inferring closed-loop stability requires separate evidence
+about the dynamics and the calibration of every level.

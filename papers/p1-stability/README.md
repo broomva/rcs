@@ -1,86 +1,65 @@
 ---
-title: "Paper 1: RCS Stability — Empirical Budget Validation"
-tags:
-  - rcs
-  - paper
-  - control-theory
-  - stability
-  - empirical
-aliases:
-  - P1
-  - RCS Stability Paper
+title: "Paper 1 — When Does the Stability Gauge Change Sign?"
+tags: [rcs, paper, control-theory, stability, empirical]
+aliases: [P1, RCS Stability Paper]
 created: "2026-04-23"
-updated: "2026-04-23"
-status: scaffold
+updated: "2026-12-27"
+status: drafting
 linear: BRO-698
-target_venue: "Workshop (CDC or NeurIPS, Dec 2026)"
+target_venue: "CDC/L4DC"
 related:
   - "[[RCS Index]]"
-  - "[[p0-foundations]]"
-  - "[[2026-04-16-rcs-formalization-design]]"
+  - "[[p0-foundations/README]]"
 ---
 
-# Paper 1: Measuring the Recursive Stability Budget in a Production Agent Operating System
+# When Does the Stability Gauge Change Sign?
 
-## Working Title
+**A Controlled Replay in Life Agent OS**
 
-"Measuring the Recursive Stability Budget in a Production Agent Operating System"
+[Article PDF](main.pdf) · [IEEE PDF](main-ieee.pdf) · [EPUB](main.epub) · [Protocol](PROTOCOL.md) · [Lean](../../lean/RCS/Measurement.lean)
 
-## Contribution
+The Life L1 estimator remembers the largest gap since it was created.
+With the default 30-second hold, two four-event histories with the same
+duration, final gap and workload give opposite signs.
 
-Runtime validation of the per-level stability margin $\hat{\lambda}_i$ and
-composite rate $\hat{\omega}_N = \min_i \hat{\lambda}_i$ from Paper 0, using
-the Life Agent OS as the experimental plant. Paper 0's theorem is inductive
-and assumption-discharged; Paper 1 closes the loop empirically — it shows
-that the canonical parameters in `data/parameters.toml` match observed
-runtime behaviour (or characterises where they don't).
+| Successive gaps (ms) | Maximum (ms) | Final reading |
+|---|---:|---:|
+| 500, 600, 100 | 600 | 0.173984 |
+| 1000, 100, 100 | 1000 | −0.026016 |
 
-**Not a theory paper.** All proofs live in Paper 0. This paper is a
-measurement study: instrumentation, capture protocol, dataset, and
-regression-style analysis of the four cost components
-($L_\theta\rho,\ L_d\eta,\ \beta\bar\tau,\ \ln\nu / \tau_a$) predicted by
-Paper 0.
+We ran [the Rust estimator](https://github.com/broomva/life/blob/45418888a64c51615c318c30f1ce8c2ad739a960/crates/autonomic/autonomic-core/src/rcs_budget.rs)
+on these histories and 10,809 controlled inputs. The [compressed CSV](experiment/measurements.csv.gz)
+contains the outputs. The [sign rule](sections/measurement.tex) covers all
+nonnegative integer gaps on the nine activity profiles. A maximum of at
+least 948 ms keeps the real-valued estimate negative for all subsequent
+normalized activity at the same hold. A new estimator starts a new maximum.
 
-## Outline
+![Three Rust response curves. At high, midpoint and zero activity the first negative samples occur at 898, 923 and 948 ms.](experiment/gap-response.png)
 
-1. Introduction: why empirical validation is non-trivial for recursive plants
-2. Related Work: Eslami & Yu's original budget, observability of switched
-   systems, production ML-safety monitoring
-3. RCS Recap (short): 7-tuple, budget decomposition, composite rate
-   (forwarded to Paper 0)
-4. Experimental Methodology: daemon configuration, OTel instrumentation,
-   capture windows, dataset layout (see `PROTOCOL.md`)
-5. Results: per-level margin traces, cost-component breakdown, violation
-   incidents
-6. Discussion: where the theory fits, where it doesn't, dominant cost term
-7. Conclusion: limitations; threads to Papers 2–4
+The replay uses constructed states and timestamps. It does not measure
+production incidence or validate Life's coupled dynamics. The [field
+protocol](PROTOCOL.md#proposed-field-study) describes the additional
+observations needed to test [Paper 0](../p0-foundations/README.md).
 
-## Experimental Protocol
+## Reproduce
 
-See [`PROTOCOL.md`](./PROTOCOL.md) for the full specification of daemon
-configuration, capture-window length, $\hat{\lambda}_i$ sampling rate,
-OpenTelemetry metric names, dataset layout under `data/p1-runs/`, plot
-specification, and reproducibility commands.
+From the RCS root, with Python 3.11+, elan, Tectonic and Pandoc 3 installed, run
 
-## Sub-Issues (Linear)
+```sh
+make test-p1
+make lean-cache
+make test-lean
+make build-p1 epub-p1
+```
 
-- [ ] BRO-698 — Paper 1 parent epic
-- [ ] P1-scaffold — paper skeleton, Makefile targets, protocol document (this PR)
-- [ ] P1d — data-capture harness (under `data/p1-runs/`) following PROTOCOL.md
-- [ ] P1e — analysis notebooks (cost-component attribution, regime transitions)
-- [ ] P1f — paper body and figures
+To execute the Rust implementation, use a Life repository containing the
+[pinned commit](https://github.com/broomva/life/commit/45418888a64c51615c318c30f1ce8c2ad739a960),
+Rust 1.99.0 and `protoc`. The command works in a temporary archive and leaves
+the Life checkout untouched.
 
-## Key References
+```sh
+make replay-p1 LIFE_REPO=/path/to/life
+```
 
-- Eslami & Yu (2026), arXiv:2603.10779 — original 5-level stability budget
-- Keramati & Gutkin (2014) — homeostatic drive = Lyapunov = reward
-- Hespanha & Morse (1999) — average dwell time for switched systems
-- Ioannou & Sun (1996) — adaptive-control sensitivity bounds
-- Paper 0 of this series — formal inductive theorem for $\omega_N$
-
-## Relationship to the Life Agent OS
-
-Paper 1 depends on the `StabilityBudget` / `MarginEstimator` / `RcsObserver`
-instrumentation landed in life#802 and life#804 (see `CLAUDE.md` §Landed
-infrastructure). The `data/parameters.toml` mirror is the shared contract
-between this paper's measurements and Paper 0's theory.
+See the [replay procedure](PROTOCOL.md#controlled-replay) for the complete
+input design, checks, figure generation and limits on interpretation.

@@ -9,7 +9,7 @@
 # budget parameters. latex/parameters.tex is regenerated from it and must
 # be kept in sync — CI enforces this via `make params-check`.
 
-.PHONY: lean-params lean-params-check lean-cache test-lean
+.PHONY: lean-params lean-params-check lean-cache test-lean test-p1 replay-p1
 
 params: latex/parameters.tex lean-params
 
@@ -93,6 +93,8 @@ epub-p1: papers/p1-stability/main.epub
 
 papers/p1-stability/main.epub: \
 		papers/p1-stability/main.tex \
+		$(wildcard papers/p1-stability/sections/*.tex) \
+		papers/p1-stability/experiment/gap-response.png \
 		latex/references.bib \
 		latex/preamble.tex \
 		latex/parameters.tex \
@@ -106,7 +108,14 @@ papers/p1-stability/main.epub: \
 
 # --- Test ---
 
-test: params-check test-lean test-microrcs
+test-p1:
+	python3 papers/p1-stability/experiment/check.py
+
+replay-p1:
+	@test -n "$(LIFE_REPO)" || { echo 'Set LIFE_REPO to a Life git checkout.' >&2; exit 1; }
+	python3 papers/p1-stability/experiment/check.py --life "$(LIFE_REPO)"
+
+test: params-check test-lean test-p1 test-microrcs
 	python3 tests/test_stability_budget.py
 	python3 tests/test_lyapunov_simulation.py
 	python3 tests/test_endogenous_gamma.py

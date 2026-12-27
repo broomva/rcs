@@ -23,12 +23,17 @@ finite composition and counterexamples. They also check the four numerical
 margins and identify L3 as the minimum. Applying the estimate to a live
 agent requires separate evidence for its trajectories and time units.
 
+[Paper 1](papers/p1-stability/README.md) tests the Life L1 estimator
+on controlled state histories. Its running maximum can keep the estimate
+negative after a pause. The Lean model proves the sign thresholds and
+shows why one level cannot determine the sign of the hierarchy minimum.
+
 ## Paper Series
 
 | # | Title | Status | Target |
 |---|-------|--------|--------|
 | P0 | RCS Foundations | Drafting | Workshop, Dec 2026 |
-| P1 | Homeostatic Stability | Planned | CDC/L4DC, May 2027 |
+| P1 | [When Does the Stability Gauge Change Sign?](papers/p1-stability/main.pdf) | Controlled replay | CDC/L4DC, May 2027 |
 | P2 | EGRI as Meta-Controller | Planned | ICML/AAMAS, May 2027 |
 | P3 | Self-Referential Observers | Planned | AAAI, Sep 2027 |
 | P4 | Fleet Cooperative Resilience | Planned | IEEE TAI, Mar 2028 |
@@ -43,8 +48,10 @@ Pandoc 3 is needed only for EPUB.
 ```sh
 make lean-cache      # first run, download the required mathlib modules
 make test-lean       # check generated inputs, build proofs and audit axioms
-make test            # Lean, microRCS and the Python numerical tests
-make build-p0        # article and IEEE PDFs
+make test-p1         # validate the archived Paper 1 measurements
+make test            # Lean, Paper 1, microRCS and Python numerical tests
+make build-p0        # Paper 0 article and IEEE PDFs
+make build-p1 epub-p1 # Paper 1 article, IEEE and EPUB editions
 make epub-p0         # reflowable edition of Paper 0
 ```
 
@@ -69,7 +76,7 @@ rcs/
 ├── lean/             # Lean 4 proofs, counterexamples and axiom checks
 ├── papers/           # one self-contained build target per paper
 │   ├── p0-foundations/   # main.tex + main-ieee.tex + PDFs
-│   ├── p1-stability/     # (planned)
+│   ├── p1-stability/     # controlled replay, protocol and paper
 │   ├── p2-egri/
 │   ├── p3-observers/
 │   └── p4-fleet/
