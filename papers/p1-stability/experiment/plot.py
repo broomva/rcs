@@ -35,11 +35,11 @@ def main():
     full.axvspan(880, 970, color="#E7EDF4")
     for key, label, color, style in profiles:
         x, y = zip(*traces[key])
-        first = next(g for g, m in traces[key] if m < 0)
+        first, margin = next((g, m) for g, m in traces[key] if m < 0)
         for ax in (full, detail):
             ax.plot(x, y, color=color, ls=style, lw=1.25, label=label)
-        detail.scatter(first, y[first], color=color, s=17, edgecolor="white", lw=.6, zorder=3)
-        detail.annotate(str(first), (first, y[first]), xytext=(3, 5), textcoords="offset points",
+        detail.scatter(first, margin, color=color, s=17, edgecolor="white", lw=.6, zorder=3)
+        detail.annotate(str(first), (first, margin), xytext=(3, 5), textcoords="offset points",
                         color=color, weight="bold")
     full.set(xlim=(0, 1200), ylim=(-.07, .47), xticks=range(0, 1201, 300), yticks=[0, .2, .4])
     full.legend(frameon=False, ncols=3, loc="lower center", bbox_to_anchor=(.5, 1.01),
